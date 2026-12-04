@@ -76,6 +76,25 @@
             </table>
           </div>
         </section>
+
+        <section class="card">
+          <h2>Canteen Hours &amp; Status</h2>
+          <form id="hours-form" class="inline-form" style="flex-wrap: wrap; align-items: end">
+            <div>
+              <label for="opening-time-input">Opening (HH:MM)</label>
+              <input id="opening-time-input" type="time" required />
+            </div>
+            <div>
+              <label for="closing-time-input">Closing (HH:MM)</label>
+              <input id="closing-time-input" type="time" required />
+            </div>
+            <label style="display: inline-flex; align-items: center; gap: 0.4rem; padding-bottom: 0.45rem">
+              <input id="manual-close-checkbox" type="checkbox" />
+              Manually Closed
+            </label>
+            <button class="btn" type="submit">Save Hours</button>
+          </form>
+        </section>
       </div>
     </main>
 

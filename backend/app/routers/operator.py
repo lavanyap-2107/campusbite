@@ -5,7 +5,10 @@ from sqlalchemy.orm import Session
 
 from app.dependencies import AppError, get_db, verify_operator_key
 from app.models import MenuItem, Order, OrderStatus
+from app.routers.public import get_or_create_settings, is_canteen_open
 from app.schemas import (
+    CanteenSettingsUpdate,
+    CanteenStatusResponse,
     InventoryUpdate,
     MenuItemCreate,
     MenuItemResponse,
@@ -118,3 +121,22 @@ def update_menu_inventory(
     db.commit()
     db.refresh(item)
     return item
+
+
+@router.put("/canteen/hours", response_model=CanteenStatusResponse)
+def update_canteen_hours(
+    payload: CanteenSettingsUpdate,
+    db: Session = Depends(get_db),
+):
+    settings_row = get_or_create_settings(db)
+    settings_row.opening_time = payload.opening_time
+    settings_row.closing_time = payload.closing_time
+    settings_row.is_manually_closed = payload.is_manually_closed
+    db.commit()
+    db.refresh(settings_row)
+    return CanteenStatusResponse(
+        opening_time=settings_row.opening_time,
+        closing_time=settings_row.closing_time,
+        is_manually_closed=settings_row.is_manually_closed,
+        is_currently_open=is_canteen_open(settings_row),
+    )

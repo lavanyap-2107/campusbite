@@ -20,6 +20,7 @@ let menuItems = [];
 let canteenOpen = false;
 const cart = new Map(); // menu_item_id -> quantity
 let pollTimer = null;
+let notifiedReadyOrder = "";
 
 function formatPrice(value) {
   return `₹${Number(value).toFixed(2)}`;
@@ -226,6 +227,10 @@ checkoutForm.addEventListener("submit", async (event) => {
   const customerName = customerNameInput.value.trim();
   if (!customerName || cart.size === 0) return;
 
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission().catch(() => {});
+  }
+
   placeOrderBtn.disabled = true;
   try {
     const payload = {
@@ -279,10 +284,47 @@ function renderTrackedOrder(order) {
   `;
 }
 
+function playReadySound() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  try {
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.4);
+  } catch {
+    // Ignore audio autoplay restrictions if browser blocks sound.
+  }
+}
+
+function notifyOrderReady(order) {
+  if (notifiedReadyOrder === order.order_number) return;
+  notifiedReadyOrder = order.order_number;
+
+  playReadySound();
+  const message = `Order ${order.order_number} is Ready for pickup!`;
+
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("CampusBite — Order Ready", { body: message });
+  } else {
+    showAlert(message, "success");
+  }
+}
+
 async function fetchTrackedOrder(orderNumber) {
   try {
     const order = await api.getOrder(orderNumber);
     renderTrackedOrder(order);
+    if (order.status === "Ready") {
+      notifyOrderReady(order);
+    }
     if (order.status === "Completed" && pollTimer) {
       clearInterval(pollTimer);
       pollTimer = null;
@@ -303,6 +345,9 @@ function startTracking(orderNumber) {
   }
   if (!orderNumber) return;
 
+  if (notifiedReadyOrder !== orderNumber) {
+    notifiedReadyOrder = "";
+  }
   localStorage.setItem(LAST_ORDER_KEY, orderNumber);
   fetchTrackedOrder(orderNumber);
   pollTimer = setInterval(() => fetchTrackedOrder(orderNumber), POLL_INTERVAL_MS);

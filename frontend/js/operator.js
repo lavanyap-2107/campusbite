@@ -17,6 +17,10 @@ const lockBtn = document.getElementById("lock-btn");
 const statusFiltersEl = document.getElementById("status-filters");
 const ordersEl = document.getElementById("orders-container");
 const inventoryBody = document.getElementById("inventory-tbody");
+const hoursForm = document.getElementById("hours-form");
+const openingTimeInput = document.getElementById("opening-time-input");
+const closingTimeInput = document.getElementById("closing-time-input");
+const manualCloseCheckbox = document.getElementById("manual-close-checkbox");
 
 let operatorKey = sessionStorage.getItem(OPERATOR_KEY_STORAGE) || "";
 let activeStatusFilter = "";
@@ -173,6 +177,17 @@ async function loadInventory() {
   }
 }
 
+async function loadCanteenHours() {
+  try {
+    const status = await api.getCanteenStatus();
+    openingTimeInput.value = status.opening_time;
+    closingTimeInput.value = status.closing_time;
+    manualCloseCheckbox.checked = Boolean(status.is_manually_closed);
+  } catch (err) {
+    showAlert(err.message, "error");
+  }
+}
+
 async function unlockDashboard() {
   clearAlert();
   const ok = await loadOrders();
@@ -182,7 +197,7 @@ async function unlockDashboard() {
   dashboardSection.classList.remove("hidden");
   lockBtn.classList.remove("hidden");
 
-  await loadInventory();
+  await Promise.all([loadInventory(), loadCanteenHours()]);
   stopPolling();
   pollTimer = setInterval(loadOrders, POLL_INTERVAL_MS);
 }
@@ -260,6 +275,22 @@ inventoryBody.addEventListener("click", async (event) => {
     handleApiError(err);
   } finally {
     btn.disabled = false;
+  }
+});
+
+hoursForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearAlert();
+  try {
+    const updated = await api.updateCanteenHours(operatorKey, {
+      opening_time: openingTimeInput.value,
+      closing_time: closingTimeInput.value,
+      is_manually_closed: manualCloseCheckbox.checked,
+    });
+    const stateLabel = updated.is_currently_open ? "OPEN" : "CLOSED";
+    showAlert(`Canteen hours saved (${updated.opening_time} – ${updated.closing_time}, currently ${stateLabel}).`, "success");
+  } catch (err) {
+    handleApiError(err);
   }
 });
 

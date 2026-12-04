@@ -76,4 +76,11 @@ export const api = {
       body: JSON.stringify(payload),
     });
   },
+  updateCanteenHours(operatorKey, payload) {
+    return request("/operator/canteen/hours", {
+      method: "PUT",
+      headers: { "X-Operator-Key": operatorKey },
+      body: JSON.stringify(payload),
+    });
+  },
 };

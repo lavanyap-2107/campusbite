@@ -108,3 +108,9 @@ class CanteenStatusResponse(BaseModel):
     closing_time: str
     is_manually_closed: bool
     is_currently_open: bool
+
+
+class CanteenSettingsUpdate(BaseModel):
+    opening_time: str = Field(..., pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    closing_time: str = Field(..., pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    is_manually_closed: bool = False
