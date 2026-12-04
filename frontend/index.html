@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusBite — Order Food</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">CampusBite</a>
+      <nav class="nav-links">
+        <a class="active" href="./index.html">Customer</a>
+        <a href="./operator.html">Operator</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <div id="canteen-banner" class="banner">Checking canteen hours...</div>
+      <div id="alert-box" class="alert hidden"></div>
+
+      <div class="layout-grid">
+        <section>
+          <div class="card">
+            <h2>Menu</h2>
+            <div id="menu-container" class="muted">Loading menu...</div>
+          </div>
+        </section>
+
+        <aside>
+          <div class="card">
+            <h3>Your Cart</h3>
+            <div id="cart-items" class="muted">Your cart is empty.</div>
+            <div class="cart-total">
+              <span>Total</span>
+              <span id="cart-total">₹0.00</span>
+            </div>
+            <form id="checkout-form">
+              <div class="form-row">
+                <label for="customer-name">Your Name</label>
+                <input
+                  id="customer-name"
+                  type="text"
+                  placeholder="Enter your name"
+                  required
+                  maxlength="100"
+                />
+              </div>
+              <button id="place-order-btn" class="btn" type="submit" style="width: 100%" disabled>
+                Place Order (Pay at Counter)
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Track Order</h3>
+            <form id="track-form" class="inline-form" style="margin-bottom: 0.75rem">
+              <input
+                id="track-input"
+                type="text"
+                placeholder="e.g. CB-20261205-0001"
+                required
+              />
+              <button class="btn btn-secondary" type="submit">Track</button>
+            </form>
+            <div id="tracker-result" class="muted">No active order tracked yet.</div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <script type="module" src="./js/customer.js"></script>
+  </body>
+</html>

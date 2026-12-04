@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusBite — Operator Dashboard</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">CampusBite</a>
+      <nav class="nav-links">
+        <a href="./index.html">Customer</a>
+        <a class="active" href="./operator.html">Operator</a>
+        <button id="lock-btn" class="btn btn-secondary btn-sm hidden" type="button">
+          Lock
+        </button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <div id="alert-box" class="alert hidden"></div>
+
+      <section id="auth-section" class="card" style="max-width: 440px; margin: 2rem auto">
+        <h2>Operator Access</h2>
+        <p class="muted">Enter the operator key to manage incoming orders and inventory.</p>
+        <form id="auth-form">
+          <div class="form-row">
+            <label for="operator-key-input">Operator Key</label>
+            <input
+              id="operator-key-input"
+              type="password"
+              placeholder="Enter X-Operator-Key"
+              required
+            />
+          </div>
+          <button class="btn" type="submit" style="width: 100%">Unlock Dashboard</button>
+        </form>
+      </section>
+
+      <div id="dashboard-section" class="hidden">
+        <section class="card">
+          <div class="order-card-header">
+            <h2 style="margin: 0">Incoming Orders</h2>
+            <span class="muted">Auto-refreshes every 5s</span>
+          </div>
+          <div id="status-filters" class="filter-bar">
+            <button class="btn btn-sm" data-status="">All</button>
+            <button class="btn btn-secondary btn-sm" data-status="Pending">Pending</button>
+            <button class="btn btn-secondary btn-sm" data-status="Preparing">Preparing</button>
+            <button class="btn btn-secondary btn-sm" data-status="Ready">Ready</button>
+            <button class="btn btn-secondary btn-sm" data-status="Completed">Completed</button>
+          </div>
+          <div id="orders-container" class="orders-list muted">Loading orders...</div>
+        </section>
+
+        <section class="card">
+          <h2>Menu Inventory &amp; Availability</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Available</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-tbody">
+                <tr>
+                  <td colspan="6" class="muted">Loading inventory...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="./js/operator.js"></script>
+  </body>
+</html>
